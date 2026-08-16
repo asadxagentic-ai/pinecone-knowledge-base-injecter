@@ -1,0 +1,270 @@
+{
+  "name": "Pinecone Knowledge Base Ingestion",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e450be66-5711-46ba-8d51-f9b09ed697fe",
+      "name": "Run Ingestion",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "customer-success-kb",
+          "mode": "list",
+          "cachedResultName": "customer-success-kb"
+        },
+        "embeddingBatchSize": 100,
+        "options": {
+          "clearNamespace": true,
+          "pineconeNamespace": "devtasoft-kb"
+        }
+      },
+      "id": "67faacd9-5d8a-453c-b4c8-05c17faf4755",
+      "name": "Pinecone Insert",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        192
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "XdkITx9hnaQA5U4J",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "textLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "DevtaSoft Company Document"
+              },
+              {
+                "name": "type",
+                "value": "company-kb"
+              },
+              {
+                "name": "version",
+                "value": "2026-08"
+              }
+            ]
+          }
+        }
+      },
+      "id": "87662a78-d189-492f-80e3-d2f76e73d103",
+      "name": "PDF Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "id": "e0e119d5-0645-425d-966c-b975d7c8aaea",
+      "name": "Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        672,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "log1",
+              "name": "status",
+              "value": "Pinecone index updated successfully",
+              "type": "string"
+            },
+            {
+              "id": "log2",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "log3",
+              "name": "index",
+              "value": "customer-success-kb",
+              "type": "string"
+            },
+            {
+              "id": "log4",
+              "name": "namespace",
+              "value": "devtasoft-kb",
+              "type": "string"
+            },
+            {
+              "id": "log5",
+              "name": "document",
+              "value": "DevtaSoft_Company_Document.pdf",
+              "type": "string"
+            },
+            {
+              "id": "log6",
+              "name": "chunkSize",
+              "value": "500 chars",
+              "type": "string"
+            },
+            {
+              "id": "log7",
+              "name": "chunkOverlap",
+              "value": "50 chars",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9e149e98-058a-41e0-86f4-54603c93fece",
+      "name": "Ingestion Complete",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// DevtaSoft Company Document — full text embedded directly\n// This is the correct approach since the PDF lives in Claude's context, not on the n8n server\n\nconst documentText = `DevtaSoft Company Document\n\nAbout DevtaSoft\nDevtaSoft is a software development company focused on building modern, reliable, and scalable digital solutions for businesses of all sizes. We specialise in custom web applications, CRM and ERP systems, business automation, API integrations, and responsive websites that help organisations improve efficiency and accelerate growth. Our team combines technical expertise with a deep understanding of business needs to deliver secure, high-performance solutions using the latest technologies. From concept to deployment and ongoing support, we are committed to providing quality, innovation, and exceptional customer service. At DevtaSoft, we do not just build software — we create solutions that solve real business challenges and drive long-term success.\n\nMission and Core Values\nOur mission is to empower businesses with technology that works — software that is fast, secure, and built specifically for each client's operational reality. We measure success not at deployment, but when clients see measurable improvement in their workflows, customer experience, and revenue.\n\nCore Values:\nReliability: Every solution we ship is tested, documented, and built to perform under real business conditions without unexpected failures.\nScalability: We architect systems to grow with our clients — adding users, features, and integrations without requiring a rebuild.\nTransparency: Clear timelines, honest scoping, no hidden costs, and regular communication throughout every project.\nQuality: We do not cut corners. Every line of code, every integration, and every interface is held to a high standard before delivery.\nClient Focus: We take time to understand each client's business before writing a single line of code — solutions are tailored, not templated.\nLong-Term Value: Our relationship with clients does not end at launch. We provide ongoing support, enhancements, and maintenance to protect their investment.\n\nServices\n\nWordPress Development\nWe build professional, high-performance WordPress websites and web applications that are optimised for speed, SEO, and long-term maintainability. Whether a client needs a corporate site, a content-heavy blog, a membership platform, or a custom-featured theme, we deliver fully tailored WordPress solutions — not off-the-shelf templates.\nCustom Theme Development: Pixel-perfect themes built from scratch to brand specifications — no generic templates, no bloated page builders.\nPlugin Development: Custom WordPress plugins for any functionality requirement: booking systems, member portals, payment workflows, data sync.\nWooCommerce Stores: Full e-commerce setup with custom product types, payment gateways, shipping rules, and order management workflows.\nPerformance Optimisation: Speed audits, lazy loading, CDN integration, caching configuration, and Core Web Vitals improvement for existing sites.\nWordPress Maintenance: Monthly health checks, security patching, plugin updates, uptime monitoring, and backup management.\nWordPress to Custom Migration: Migration of existing WordPress sites to custom-built systems when the platform has outgrown what WordPress can provide.\nTypical Deliverables: Custom theme or plugin with full source code handover. Mobile-responsive across all breakpoints. SEO-structured HTML, schema markup, sitemap, and robots.txt configuration. Admin training documentation and video walkthrough. 30-day post-launch support window included.\n\nShopify Development\nWe design and build Shopify stores that convert — from initial theme setup and custom Liquid development to complex third-party integrations, multi-currency configurations, and headless Shopify storefronts. Our Shopify work prioritises checkout conversion, mobile performance, and operational efficiency for store owners.\nCustom Shopify Theme: Bespoke Liquid theme development aligned to brand identity and designed for maximum conversion rate.\nShopify App Integration: Third-party app setup and configuration: reviews, loyalty, subscriptions, fulfilment, inventory sync, CRM connections.\nCustom Shopify Apps: Private Shopify apps built to extend platform functionality beyond what the App Store can provide.\nShopify Plus Customisation: Advanced checkout customisation, B2B features, multi-storefront management, and flow automation for Plus merchants.\nMigration to Shopify: Full data migration from WooCommerce, Magento, BigCommerce, or custom platforms — products, customers, orders, SEO redirects.\nShopify Speed Optimisation: Theme code audits, image compression pipelines, script deferral, and Core Web Vitals tuning for existing Shopify stores.\n\nCustom Software Development\nWhen off-the-shelf platforms cannot accommodate a client's operational complexity, we design and build custom software from the ground up. This includes web applications, internal tools, CRM and ERP systems, and SaaS products — built on modern frameworks and architectures that scale as the business grows.\nCRM Systems: Custom customer relationship management platforms tailored to specific sales pipelines, team structures, and reporting needs.\nERP Systems: Enterprise resource planning systems covering inventory, procurement, finance, HR, and operations in a single integrated platform.\nSaaS Product Development: End-to-end SaaS application build: architecture, multi-tenancy, subscription billing, user management, and analytics dashboards.\nInternal Business Tools: Custom admin panels, internal dashboards, workflow management tools, and operational portals that replace manual processes.\nAPI Development: RESTful and GraphQL API design and development — documented, versioned, and secured for internal or third-party consumption.\nSystem Integration: Connecting disparate business systems via API: syncing data between CRM, ERP, e-commerce, accounting, and communication platforms.\nLegacy System Modernisation: Refactoring and rebuilding outdated systems with modern architecture while preserving business logic and migrating historical data.\nTechnology Stack: Backend: Node.js, Python, PHP, Laravel, Django. Frontend: React, Next.js, Vue.js, TypeScript. Databases: PostgreSQL, MySQL, MongoDB, Redis. Cloud: AWS, Google Cloud, DigitalOcean, Azure. DevOps: Docker, CI/CD pipelines, automated testing, version control.\n\nCustom Website Development\nWe build websites that go beyond design — combining visual quality with technical performance, accessibility, and measurable business outcomes. Every custom website we deliver is engineered for speed, search engine visibility, and long-term maintainability without dependency on page builders or drag-and-drop tools.\nCorporate Websites: Multi-page company websites with service pages, team profiles, case studies, contact systems, and CMS-managed content sections.\nLanding Pages: Conversion-optimised single-page or multi-variant landing pages with A/B testing capability and analytics integration.\nPortfolio and Agency Sites: Visually distinctive websites for creative agencies, studios, freelancers, and professional services firms.\nMulti-Language Websites: Internationalised websites with RTL language support, locale-specific content, and hreflang SEO configuration.\nProgressive Web Apps (PWA): Web applications that function offline, install to home screens, and deliver app-like experiences in a browser environment.\nAccessibility Compliance: WCAG 2.1 AA audit and remediation — ensuring websites are usable by all users and compliant with accessibility legislation.\nEvery Website Includes: Mobile-first responsive design across all devices and screen sizes. Core Web Vitals optimisation (LCP, FID, CLS) for Google search performance. SSL/HTTPS, security headers, and XSS/CSRF protection. Google Analytics 4, Search Console configuration, and sitemap submission. CMS integration so clients can update content independently.\n\nAI Automation\nWe design and deploy intelligent automation workflows that eliminate repetitive manual processes across the full business stack. Our AI automation engagements use n8n, Make.com, and custom-built pipelines to connect applications, process data, make AI-driven decisions, and trigger actions — without human intervention once live.\nBusiness Process Automation: End-to-end workflow automation replacing manual data entry, approvals, notifications, reporting, and cross-platform data sync.\nLead Generation Pipelines: Automated scraping, enrichment, scoring, and CRM delivery of qualified leads with AI-written personalised outreach emails.\nContent Publishing Automation: AI-generated, humanised, and SEO-structured articles published to WordPress or Shopify on a schedule — zero manual effort.\nCRM and ERP Automation: Automated lead routing, deal stage updates, task creation, contact enrichment, and pipeline reporting inside HubSpot and custom CRMs.\nEmail and Inbox Automation: AI classification, auto-reply drafting, contact creation, attachment backup, and audit logging for Gmail and Outlook inboxes.\nOperations Monitoring: 24/7 API polling, anomaly detection, AI root-cause analysis, and formatted incident report delivery within seconds of threshold breach.\nDocument and PDF Processing: AI extraction of structured data from PDFs, invoices, contracts, and meeting summaries — pushed directly into CRM or spreadsheets.\nSocial Media Automation: Scheduled, platform-aware post generation with AI-produced visuals, published to LinkedIn, Instagram, Facebook, and Twitter/X.\nAutomation Stack: Orchestration: n8n, Make.com, LangChain/LangGraph. AI Models: OpenAI GPT-4.1, Qwen Max, Google Gemini, Mistral, Perplexity. Data: Apify, Firecrawl, Tavily, BatchData, Hunter.io. Integrations: HubSpot, Salesforce, Airtable, Notion, Slack, Google Workspace, Microsoft 365.\n\nAI Chatbots\nWe build conversational AI systems that handle customer queries, qualify leads, book appointments, and provide 24/7 support — embedded directly into websites, WhatsApp, Telegram, or any other channel the client uses. Our chatbots are trained on client-specific knowledge bases and connected to live business systems so they can take real actions, not just answer questions.\nWebsite AI Assistant: Intelligent chat widget embedded on any website — answers product and service questions, captures leads, and escalates to human agents.\nLead Qualification Bot: Conversational flow that qualifies prospects by budget, timeline, and intent — routing qualified leads to CRM automatically.\nCustomer Support Bot: 24/7 support agent trained on knowledge base, FAQs, and product documentation — handles Tier 1 queries without staff involvement.\nAppointment Booking Bot: AI assistant that checks availability, books appointments, sends confirmations, and syncs with Google Calendar or Outlook.\nWhatsApp and Telegram Bots: AI-powered bots on messaging platforms — for customer support, order tracking, internal team notifications, or sales qualification.\nVoice AI Agents (Vapi): Outbound AI phone calls for lead qualification, appointment reminders, and inbound AI receptionists that handle incoming calls.\nE-commerce Product Assistant: Shopify or WooCommerce integrated chatbot that recommends products, checks stock, tracks orders, and handles returns queries.\nMultilingual Chatbots: AI assistants that detect and respond in the customer's language — supporting Arabic, Urdu, French, Spanish, and 50+ languages.\nChatbot Technology: LLM backbone: OpenAI GPT-4.1/GPT-4o, Anthropic Claude, Mistral, or open-source models. Knowledge base: retrieval-augmented generation (RAG) on client documents and FAQs. Voice: Vapi.ai (outbound + inbound calls), ElevenLabs (custom voice synthesis). Channels: Web widget, WhatsApp Business API, Telegram Bot API, Slack, MS Teams. Memory: per-session and cross-session conversation history for coherent multi-turn dialogue.\n\nHow We Work\nEvery DevtaSoft project follows a structured five-phase delivery process. Each phase has defined inputs, outputs, and client approval gates — ensuring nothing moves forward without shared understanding and sign-off.\nPhase 1 — Discovery: Requirements gathering session, business process mapping, technical scoping, and timeline estimation. Output: Project Specification Document signed off by client before build begins.\nPhase 2 — Design: Wireframes and UI mockups submitted for client review. For software projects, system architecture diagrams and data model design are included. No code written until design is approved.\nPhase 3 — Development: Iterative development in 1–2 week sprints with progress updates at each milestone. Clients have access to a staging environment throughout the build for real-time review.\nPhase 4 — Testing and QA: Functional testing, cross-browser and cross-device testing, performance benchmarking, security review, and accessibility checks before any production deployment.\nPhase 5 — Deployment and Handover: Production deployment, DNS and SSL configuration, admin training session, full technical documentation handover, and 30-day post-launch support window.\nAll projects are managed via a shared project board (Notion or Trello) with a dedicated communication channel. Weekly written status updates are provided on projects exceeding two weeks in duration.\n\nPricing\nDevtaSoft pricing is project-based. Every engagement is scoped individually because business requirements, technical complexity, integrations, and timeline vary significantly between projects. A fixed-price quote is provided after a free discovery call and requirements review — no surprises, no scope creep without agreed change orders.\nWe do not publish fixed price lists because a 3-page brochure website and a custom ERP system are not the same project. Pricing is always transparent, always fixed after scoping, and always provided before any work begins.\nPricing Factors: Scope and Complexity: Number of pages, features, user roles, workflows, integrations, and edge cases defined in the Project Specification Document. Design Requirements: Custom UI design from scratch carries higher investment than client-supplied designs or adaptation of an existing design system. Third-Party Integrations: Each external API or platform integration (payment gateways, CRMs, ERPs, social platforms) adds scoping, development, and testing time. Timeline: Standard timelines are costed at the base rate. Expedited or rush delivery within compressed timelines is available at a premium. Ongoing Support: Post-launch maintenance, feature additions, and content updates are scoped and quoted separately from the initial project build. AI and Automation Complexity: Number of AI agents, workflow steps, data sources, and decision branches in automation projects directly affects development time.\nService Investment Ranges (indicative starting points — final quotes always fixed-price after discovery): WordPress Website starting from $300 (5-page responsive site with CMS, SEO setup, and contact form). WordPress plus WooCommerce starting from $500 (E-commerce store with up to 50 products, payment gateway, and basic shipping rules). Shopify Store starting from $400 (Custom theme setup, product upload, payment and shipping configuration). Shopify Custom Theme starting from $800 (Fully bespoke Liquid theme built to brand specification). Custom Website starting from $600 (Design plus development, responsive, CMS-managed, SEO-structured). Custom Web Application starting from $1,500 (Scope-dependent — CRM, ERP, SaaS, or internal tools). AI Automation Workflow starting from $200 (Single automation pipeline — complexity determines final price). AI Automation System starting from $600 (Multi-workflow system with CRM integrations and error handling). AI Chatbot (Website) starting from $350 (Knowledge base RAG chatbot embedded on client website). AI Voice Agent (Vapi) starting from $400 (Outbound or inbound voice AI with structured data capture). API Integration starting from $150 (Per third-party integration — depends on API complexity).\nWhat Every Quote Includes: Fixed-price contract — no hourly billing, no unexpected overruns. Project Specification Document agreed before build begins. Staging environment access throughout development. Full source code and asset handover on project completion. Technical documentation — setup guide, admin guide, and node-by-node explanation for automations. 30-day post-launch bug fix window at no additional charge. Training session (video call) on how to use and maintain the delivered system.\nGetting a Quote: To receive a fixed-price proposal, contact DevtaSoft with a description of your project. Rough notes are sufficient — we will structure the requirements during a free 30-minute discovery call and provide a written quote within 48 hours.\n\nSupport and Maintenance\nEvery DevtaSoft project includes a 30-day post-launch support window at no additional charge. Beyond that, clients can choose from structured support plans or ad-hoc support arrangements.\n30-Day Launch Support (Included): Bug fixes, deployment issues, configuration corrections, and minor adjustments for 30 days post-launch — included in every project at no charge.\nBasic Maintenance Plan: Monthly security patching, plugin/dependency updates, uptime monitoring, and one minor enhancement per month — ideal for WordPress and Shopify sites.\nGrowth Support Plan: Weekly monitoring, performance reviews, up to 5 hours of development changes per month, priority response, and quarterly technology review.\nEnterprise Support Retainer: Dedicated support allocation, SLA-backed response times, monthly strategy sessions, and a fixed monthly development budget for ongoing enhancements.\nAd-Hoc Support: Hourly rate support for clients who need occasional fixes, updates, or additions without a monthly commitment — available on request.\nAll support plans include access to a private communication channel, a shared task board for request tracking, and written status updates on all open items.\n\nFrequently Asked Questions\nDo you build from templates or from scratch? Both — depending on what best serves the project. For Shopify and WordPress, we use a starter base and build all design and functionality custom on top. For web applications, landing pages, and software, we build from scratch with no third-party page builders.\nHow long does a typical project take? A standard 5-page WordPress site takes 1–2 weeks. A custom Shopify theme takes 2–3 weeks. A custom web application or CRM system ranges from 4–12 weeks depending on scope. Timeline is confirmed in the Project Specification Document before build begins.\nWhat do you need from me to start? A description of what you need, your target audience, any brand assets you have (logo, colours, fonts), and examples of sites or systems you like. Rough notes are enough for a discovery call — we structure the rest.\nCan you work with an existing website or codebase? Yes. We take on existing WordPress sites, Shopify stores, and custom codebases for redesigns, feature additions, performance improvements, and migration projects. A technical audit is conducted before scoping any work on inherited systems.\nDo you provide hosting? We do not sell hosting directly, but we set up and configure hosting on the client's preferred provider — DigitalOcean, AWS, Google Cloud, WP Engine, Shopify, Cloudflare Pages, or any other platform. We recommend appropriate infrastructure based on the project's traffic and performance requirements.\nWho owns the code after delivery? The client owns 100% of all code, design assets, database schemas, and documentation delivered. We provide full source code handover at project completion with no licensing fees or ongoing dependencies on DevtaSoft to operate the system.\nWhat if I need changes after the project is delivered? Minor adjustments within scope are handled during the 30-day launch support window at no charge. Larger changes, new features, or enhancements are scoped and quoted as separate projects or handled under a support plan.\nCan you build a chatbot that connects to my existing systems? Yes. Our chatbots connect to CRM platforms, product databases, booking systems, Google Calendar, WhatsApp Business API, and any system with an accessible API. The chatbot can read from and write to these systems in real time during a conversation.\nDo you sign NDAs? Yes. We sign NDAs before any sensitive business information is shared during discovery. Client confidentiality is taken seriously across all engagements.\nHow do I get started? Contact us with a description of your project — rough notes are sufficient. We will respond within 24 hours with a discovery call invitation. Discovery calls are free and carry no obligation.\n\nGet In Touch\nWe welcome enquiries from businesses at any stage — whether you have a fully detailed specification or a rough idea you want to pressure-test. Discovery calls are free, carry no obligation, and typically take 30 minutes.\nTell us what you are trying to achieve. We will tell you how we would build it, how long it would take, and what it would cost — in writing, before any work begins.\nCompany: DevtaSoft. Services: WordPress, Shopify, Custom Software, Custom Websites, AI Automation, Chatbots. Quote Process: Free discovery call then written fixed-price proposal within 48 hours. Response Time: Within 24 hours on all enquiries.`;\n\n// Output as binary so the PDF Loader subnode can process it as a text document\nreturn [{\n  json: {\n    fileName: 'DevtaSoft_Company_Document.txt',\n    source: 'DevtaSoft Company Document',\n    type: 'company-kb',\n    version: '2026-08'\n  },\n  binary: {\n    data: {\n      data: Buffer.from(documentText, 'utf-8').toString('base64'),\n      mimeType: 'text/plain',\n      fileName: 'DevtaSoft_Company_Document.txt',\n      fileExtension: 'txt'\n    }\n  }\n}];\n"
+      },
+      "id": "a0fbbb6d-1f33-401a-bd31-f192e278ea36",
+      "name": "DevtaSoft Document Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        448,
+        400
+      ],
+      "id": "6460c3c5-2788-4c69-93e5-cf0345a61e84",
+      "name": "Embeddings Mistral Cloud",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "gisflry2srGz58oG",
+          "name": "Mistral Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Pinecone Insert": {
+      "main": [
+        [
+          {
+            "node": "Ingestion Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Insert",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "PDF Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Ingestion": {
+      "main": [
+        [
+          {
+            "node": "DevtaSoft Document Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DevtaSoft Document Text": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Mistral Cloud": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Insert",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "247ad647-de98-40ec-b9a4-f43f8c127b93",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1a7b863aba4d8f0c8b5ed068b69adb80568b6971f9a808e93f4fa72b2d3609dc"
+  },
+  "nodeGroups": [],
+  "id": "uZiS6LLCHPByA3ac",
+  "tags": []
+}
